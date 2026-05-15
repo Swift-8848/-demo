@@ -1,0 +1,20 @@
+cc_binary {
+    name: "rpbuf_demo",
+    vendor:true,
+
+    header_libs: [
+        "librpbuf_headers",
+    ],
+
+    srcs: [
+        "main.c",
+    ],
+
+    shared_libs: [
+        "librpbuf",
+    ],
+
+    cflags: [
+        "-D_GNU_SOURCE",
+    ],
+}

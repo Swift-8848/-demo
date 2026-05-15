@@ -1,0 +1,21 @@
+cc_binary {
+    name: "rpbuf_test",
+    vendor:true,
+
+    header_libs: [
+        "librpbuf_headers",
+    ],
+
+    srcs: [
+        "main.c",
+        "md5.c",
+    ],
+
+    shared_libs: [
+        "librpbuf",
+    ],
+
+    cflags: [
+        "-D_GNU_SOURCE",
+    ],
+}

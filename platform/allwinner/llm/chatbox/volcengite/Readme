@@ -1,0 +1,62 @@
+### 第一步：注册并登录火山引擎账号
+在开始使用相关服务前，您需要注册并登录火山引擎账号。具体步骤如下：
+1. 访问火山引擎官网，完成账号注册流程，随后使用注册的账号和密码进行登录。
+2. 登录成功后，访问 [完整场景方案介绍页面](https://www.volcengine.com/docs/6348/1438400)，对火山引擎提供的相关场景方案进行初步了解，以便后续更好地使用服务。
+
+### 第二步：开通所需服务
+完成账号注册和登录后，您需要开通本次使用所需的服务，具体操作如下：
+1. 点击 [服务开通页面](https://www.volcengine.com/docs/6348/1315561)，进入服务开通界面。
+2. 在服务开通界面中，依次开通 RTC（实时音视频通信）、ASR（自动语音识别）、LLM（大语言模型）、TTS（文本转语音）服务。
+3. 根据您的实际业务需求，配置具有不同权限的主账号或子账号，以便后续调用智能体与真人用户进行流畅对话。
+4. 将开通服务后申请到的配置信息准确无误地填写到 `rtc_bot_config.json` 文件中。
+
+### API 调试说明
+如果您需要对 `StartVoiceChat` 和 `StopVoiceChat` 这两个接口进行调试，可以参考 [API Explorer](https://api.volcengine.com/api-explorer)。具体调试步骤如下：
+- 打开 API Explorer，在相应位置填写所需内容，生成 JSON 格式的数据。
+- 将生成的 JSON 格式数据更新到 `rtc_bot_config.json` 文件中。
+
+以下是这两个接口的具体链接：
+  - [StartVoiceChat](https://api.volcengine.com/api-explorer?action=StartVoiceChat&data=%7B%7D&groupName=%E6%99%BA%E8%83%BD%E4%BD%93&query=%7B%7D&serviceCode=rtc&version=2024-12-01)
+  - [StopVoiceChat](https://api.volcengine.com/api-explorer?action=StopVoiceChat&data=%7B%7D&groupName=%E6%99%BA%E8%83%BD%E4%BD%93&query=%7B%7D&serviceCode=rtc&version=2024-12-01)
+
+### 第三步：开启软件包
+完成上述步骤后，您需要开启相应的软件包，具体操作如下：
+1. 在终端中执行 `m menuconfig` 命令，在弹出的配置界面中找到并开启 `PACKAGE_chatbox_volcengite` 软件包。
+2. 若您需要开启具有视觉能力的 AI，需进行以下操作：
+    - 在配置界面中开启 `CHATBOX_VOLCENGITE_VISION`。
+    - 打开 `rtc_bot_config.json` 文件，确保 `VisionConfig` 字段下的 `"Enable"` 值设置为 `true`。
+3. 若您不仅要开启带视觉能力的 AI，还希望在本地屏幕上显示预览，则需在配置界面中开启 `CHATBOX_VOLCENGITE_LOCAL_PREVIEW`。
+
+### 第四步：修改 `config.h` 文件
+在修改 `config.h` 文件前，请先了解以下配置说明：
+; 由于 MPP 组件暂时不支持编解码均为 OPUS 的情况，当前使用外部 Opus 库，默认启用。若要使用其他编解码格式，需向火山引擎申请开通。
+define AUDIO_USE_STDOPUS 1
+; 说明：若音频格式采用 G711A、AACLC 或 ByteVC1 格式，RoomId 的值应为编码格式与房间 ID 拼接而成。例如，当房间 ID 为 ChatRoom001 时，RoomId 应分别填写为 G711AChatRoom001、AACLCChatRoom001 或 BYTEVC1ChatRoom001。
+; 回声消除和降噪，默认开启，可手动关闭
+define ENABLE_AUDIO_AEC 1
+define ENABLE_AUDIO_ANS 1
+; 摄像头参数
+define SENSOR_WIDTH 1280
+define SENSOR_HEIGHT 720
+; 显示器参数
+define JPEG_WIDTH (480)
+define JPEG_HEIGHT (854)
+; log以及其他调试数据所存在的路径
+define MOUNT_PATH "/mnt/extsd/"
+; json文件默认访问路径
+define CONFIG_PATH "/etc/volcengite/rtc_bot_config.json"
+
+### 第五步：机器联网并同步网络时间
+为确保设备正常运行，您需要让机器联网并同步网络时间，具体操作步骤如下：
+1. 执行以下命令进行联网：
+   - `wifi -o sta`：将 Wi-Fi 模式设置为站点模式，以便连接到其他 Wi-Fi 网络。
+   - `wifi -s`：扫描周围可用的 Wi-Fi 网络，获取网络列表。
+   - `wifi -c ssid pwd`：连接到指定的 Wi-Fi 网络，其中 `ssid` 为您要连接的网络名称，`pwd` 为对应的网络密码。
+2. 执行 `ln -sf /usr/share/zoneinfo/Asia/Shanghai /etc/localtime` 命令，将系统时区设置为上海时区，确保时间显示准确。
+3. 执行 `ntpdate ntp.aliyun.com` 命令，从阿里云 NTP 服务器同步网络时间，保证设备时间的准确性。
+4. 执行 `date` 命令，查看当前系统时间，确认时间是否已成功同步。
+
+### 第六步：运行代码
+chatbox_volcengite
+
+前台模式下输入q可以退出应用。

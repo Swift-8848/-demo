@@ -1,0 +1,286 @@
+{
+  "audio_hw_pcm": [
+    {
+      "pcm_pb_rate": 16000,
+      "pcm_pb_channels": 1,
+      "pcm_pb_bits": 16,
+      "pcm_pb_period_size": 960,
+      "pcm_pb_periods": 8,
+      "pcm_pb_card": "audiocodec",
+      "pcm_pb_card_num": 0
+    },
+    {
+      "pcm_cap_rate": 16000,
+      "pcm_cap_channels": 1,
+      "pcm_cap_bits": 16,
+      "pcm_cap_period_size": 960,
+      "pcm_cap_periods": 8,
+      "pcm_cap_card": "audiocodec",
+      "pcm_cap_card_num": 0
+    }
+  ],
+
+  "audio_hw_pcm_i2s0": [
+    {
+      "pcm_pb_rate": 16000,
+      "pcm_pb_channels": 1,
+      "pcm_pb_bits": 16,
+      "pcm_pb_period_size": 960,
+      "pcm_pb_periods": 8,
+      "pcm_pb_card": "i2s0",
+      "pcm_pb_card_num": 1
+    },
+    {
+      "pcm_cap_rate": 16000,
+      "pcm_cap_channels": 1,
+      "pcm_cap_bits": 16,
+      "pcm_cap_period_size": 960,
+      "pcm_cap_periods": 8,
+      "pcm_cap_card": "i2s0",
+      "pcm_cap_card_num": 1
+    }
+  ],
+
+  "audio_hw_pcm_uac": [
+    {
+      "pcm_pb_rate": 16000,
+      "pcm_pb_channels": 1,
+      "pcm_pb_bits": 16,
+      "pcm_pb_period_size": 320,
+      "pcm_pb_periods": 4,
+      "pcm_pb_card": "UAC1Gadget",
+      "pcm_pb_card_num": 2
+    },
+    {
+      "pcm_cap_rate": 16000,
+      "pcm_cap_channels": 1,
+      "pcm_cap_bits": 16,
+      "pcm_cap_period_size": 320,
+      "pcm_cap_periods": 4,
+      "pcm_cap_card": "UAC1Gadget",
+      "pcm_cap_card_num": 2
+    }
+  ],
+
+  "audio_hw_pcm_multihw": {
+    "pcm_multihw_cap_rate": 16000,
+    "pcm_multihw_cap_channels": 2,
+    "pcm_multihw_cap_bits": 16,
+    "pcm_multihw_cap_period_size": 960,
+    "pcm_multihw_cap_periods": 8
+  },
+
+  "audio_hw_pcm_multi": [
+    {
+      "pcm_multi_cap_rate_0": 16000,
+      "pcm_multi_cap_channels_0": 1,
+      "pcm_multi_cap_bits_0": 16,
+      "pcm_multi_cap_period_size_0": 960,
+      "pcm_multi_cap_periods_0": 8
+    },
+    {
+      "pcm_multi_cap_rate_1": 16000,
+      "pcm_multi_cap_channels_1": 1,
+      "pcm_multi_cap_bits_1": 16,
+      "pcm_multi_cap_period_size_1": 960,
+      "pcm_multi_cap_periods_1": 8
+    }
+  ],
+
+  "audio_hw_pcm_multi_card": [
+    {
+      "pcm_multi_card_name_0": "audiocodec",
+      "pcm_multi_card_num_0": 0,
+      "pcm_multi_card_channel_0": 1,
+      "pcm_multi_card_read_through_0": 1,
+      "pcm_multi_card_record_softvol_0": 0,
+      "pcm_multi_card_record_value_0": 10,
+      "pcm_multi_card_channle_map_0": [0]
+    },
+    {
+      "pcm_multi_card_name_1": "sndi2s0",
+      "pcm_multi_card_num_1": 1,
+      "pcm_multi_card_channel_1": 1,
+      "pcm_multi_card_read_through_1": 0,
+      "pcm_multi_card_record_softvol_1": 1,
+      "pcm_multi_card_record_value_1": 10,
+      "pcm_multi_card_channle_map_1": [0]
+    }
+  ],
+
+  "audio_hw_multi_card_channel_map": [0, 1],
+
+  "softvol_stream_system": [
+    {
+      "index_0": 1,
+      "dB_0": -2600
+    },
+    {
+      "index_1": 10,
+      "dB_1": -2400
+    },
+    {
+      "index_2": 30,
+      "dB_2": -2000
+    },
+    {
+      "index_3": 50,
+      "dB_3": -1600
+    },
+    {
+      "index_4": 70,
+      "dB_4": -1200
+    },
+    {
+      "index_5": 90,
+      "dB_5": -800
+    },
+    {
+      "index_6": 110,
+      "dB_6": -400
+    },
+    {
+      "index_7": 130,
+      "dB_7": 0
+    },
+    {
+      "index_8": 150,
+      "dB_8": 400
+    },
+    {
+      "index_9": 170,
+      "dB_9": 800
+    },
+    {
+      "index_10": 190,
+      "dB_10": 1200
+    },
+    {
+      "index_11": 210,
+      "dB_11": 1600
+    },
+    {
+      "index_12": 230,
+      "dB_12": 2000
+    },
+    {
+      "index_13": 240,
+      "dB_13": 2200
+    },
+    {
+      "index_14": 250,
+      "dB_14": 2400
+    },
+    {
+      "index_15": 255,
+      "dB_15": 2500
+    }
+  ],
+
+  "softvol_stream_music": [
+    {
+      "index_0": 1,
+      "dB_0": -4800
+    },
+    {
+      "index_1": 2,
+      "dB_1": -2400
+    },
+    {
+      "index_2": 5,
+      "dB_2": -1200
+    },
+    {
+      "index_3": 10,
+      "dB_3": 0
+    }
+  ],
+
+  "softvol_stream_record": [
+    {
+      "index_0": 1,
+      "dB_0": -4800
+    },
+    {
+      "index_1": 2,
+      "dB_1": -2400
+    },
+    {
+      "index_2": 5,
+      "dB_2": -1200
+    },
+    {
+      "index_3": 10,
+      "dB_3": 0
+    }
+  ],
+
+  "mixer_control_card_num": 2,
+
+  "mixer_control_path_pb_normal_card0": [
+    {
+      "playback_control_0_name_card_0": "LINEOUT Switch",
+      "playback_control_0_value_card_0": 1
+    },
+    {
+      "playback_control_1_name_card_0": "SPK Switch",
+      "playback_control_1_value_card_0": 1
+    }
+  ],
+
+  "mixer_control_path_cap_normal_card0": [
+    {
+      "capture_control_0_name_card_0": "MIC Switch",
+      "capture_control_0_value_card_0": 1
+    },
+    {
+      "capture_control_1_name_card_0": "rx sync mode",
+      "capture_control_1_value_card_0": 0
+    }
+  ],
+
+  "mixer_control_path_pb_aec_card0": [
+    {
+      "playback_control_0_name_card_0": "LINEOUT Switch",
+      "playback_control_0_value_card_0": 1
+    },
+    {
+      "playback_control_1_name_card_0": "SPK Switch",
+      "playback_control_1_value_card_0": 1
+    },
+    {
+      "playback_control_2_name_card_0": "tx hub mode",
+      "playback_control_2_value_card_0": 1
+    }
+  ],
+
+  "mixer_control_path_cap_aec_card0": [
+    {
+      "capture_control_0_name_card_0": "MIC Switch",
+      "capture_control_0_value_card_0": 1
+    },
+    {
+      "capture_control_1_name_card_0": "rx sync mode",
+      "capture_control_1_value_card_0": 1
+    }
+  ],
+
+  "mixer_control_path_pb_aec_card1": [
+    {
+      "playback_control_0_name_card_1": "loopback debug",
+      "playback_control_0_value_card_1": 1
+    },
+    {
+      "playback_control_1_name_card_1": "tx hub mode",
+      "playback_control_1_value_card_1": 1
+    }
+  ],
+
+  "mixer_control_path_cap_aec_card1": [
+    {
+      "capture_control_0_name_card_1": "rx sync mode",
+      "capture_control_0_value_card_1": 1
+    }
+  ]
+
+}

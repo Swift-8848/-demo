@@ -1,0 +1,45 @@
+#!/bin/sh /etc/rc.common
+# Copyright (C) 2006-2011 OpenWrt.org
+
+START=96
+
+DEPEND=done
+
+INTERFACE="wlan0"
+
+MAC_ADDR=$(ip link show $INTERFACE 2>/dev/null | awk '/link\/ether/ {print $2}')
+
+start() {
+       echo "----- wifi lock mac: only test use -----" > /dev/console
+       if [[ -f "/etc/wifi/lock_mac" ]]; then
+            echo "/etc/wifi/lock_mac is exist" > /dev/console
+            lock_mac_addr=`cat /etc/wifi/lock_mac`
+            ifconfig "$INTERFACE" down || {
+                echo "error: can't down $INTERFACE" > /dev/console
+                exit 1
+            }
+
+            ifconfig "$INTERFACE" hw ether "$lock_mac_addr" || {
+                echo "error: can't set mac addr" > /dev/console
+                ifconfig "$INTERFACE" up
+                exit 1
+            }
+
+            ifconfig "$INTERFACE" up || {
+                echo "error: can't up $INTERFACE" > /dev/console
+                exit 1
+            }
+
+            echo "sucess set $INTERFACE mac to $lock_mac_addr" > /dev/console
+       else
+            echo "/etc/wifi/lock_mac is not exist" > /dev/console
+            if [ -z "$MAC_ADDR" ]; then
+                echo "can't get $INTERFACE mac addr" > /dev/console
+            else
+                echo "$INTERFACE mac addr: $MAC_ADDR" > /dev/console
+                touch /etc/wifi/lock_mac
+                echo $MAC_ADDR > /etc/wifi/lock_mac
+            fi
+       fi
+       echo "----- wifi lock mac end -----" > /dev/console
+}

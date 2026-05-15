@@ -1,0 +1,10 @@
+*.o
+*.obj
+*.la
+*.a
+*.so
+*.d
+*.d.*
+!bt/lib/*.so
+install/
+InstallDev/

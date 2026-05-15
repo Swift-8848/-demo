@@ -1,0 +1,140 @@
+/*
+* Copyright (c) 2019-2025 Allwinner Technology Co., Ltd. ALL rights reserved.
+*
+* Allwinner is a trademark of Allwinner Technology Co.,Ltd., registered in
+* the the people's Republic of China and other countries.
+* All Allwinner Technology Co.,Ltd. trademarks are used with permission.
+*
+* DISCLAIMER
+* THIRD PARTY LICENCES MAY BE REQUIRED TO IMPLEMENT THE SOLUTION/PRODUCT.
+* IF YOU NEED TO INTEGRATE THIRD PARTY’S TECHNOLOGY (SONY, DTS, DOLBY, AVS OR MPEGLA, ETC.)
+* IN ALLWINNERS’SDK OR PRODUCTS, YOU SHALL BE SOLELY RESPONSIBLE TO OBTAIN
+* ALL APPROPRIATELY REQUIRED THIRD PARTY LICENCES.
+* ALLWINNER SHALL HAVE NO WARRANTY, INDEMNITY OR OTHER OBLIGATIONS WITH RESPECT TO MATTERS
+* COVERED UNDER ANY REQUIRED THIRD PARTY LICENSE.
+* YOU ARE SOLELY RESPONSIBLE FOR YOUR USAGE OF THIRD PARTY’S TECHNOLOGY.
+*
+*
+* THIS SOFTWARE IS PROVIDED BY ALLWINNER"AS IS" AND TO THE MAXIMUM EXTENT
+* PERMITTED BY LAW, ALLWINNER EXPRESSLY DISCLAIMS ALL WARRANTIES OF ANY KIND,
+* WHETHER EXPRESS, IMPLIED OR STATUTORY, INCLUDING WITHOUT LIMITATION REGARDING
+* THE TITLE, NON-INFRINGEMENT, ACCURACY, CONDITION, COMPLETENESS, PERFORMANCE
+* OR MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE.
+* IN NO EVENT SHALL ALLWINNER BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL,
+* SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT
+* NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES;
+* LOSS OF USE, DATA, OR PROFITS, OR BUSINESS INTERRUPTION)
+* HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT,
+* STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE)
+* ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED
+* OF THE POSSIBILITY OF SUCH DAMAGE.
+*/
+
+#ifndef _SAMPLE_CAMERA_TAKE_PICTURE_H_
+#define _SAMPLE_CAMERA_TAKE_PICTURE_H_
+
+#include <string>
+#include <mm_comm_sys.h>
+#include <mm_comm_video.h>
+#include <mm_comm_vo.h>
+#include <tsemaphore.h>
+#include <EyeseeCamera.h>
+
+typedef struct SampleCameraTakePictureCmdLineParam
+{
+    std::string mConfigFilePath;
+}SampleCameraTakePictureCmdLineParam;
+
+typedef struct SampleCameraTakePictureConfig
+{
+    int mCaptureWidth;
+    int mCaptureHeight;
+    PIXEL_FORMAT_E mCaptureFormat; //MM_PIXEL_FORMAT_YUV_PLANAR_420
+    int mPreviewWidth;
+    int mPreviewHeight;
+    PIXEL_FORMAT_E mPreviewFormat; //MM_PIXEL_FORMAT_YUV_PLANAR_420
+    int mDigitalZoom;   //0~10
+    
+    int mFrameRate;
+    int mDisplayFrameRate;  //0 means display every frame.
+    int mDisplayWidth;
+    int mDisplayHeight;
+    int mPreviewRotation;   //0, 90, 180, 270
+
+    int mJpegWidth;
+    int mJpegHeight;
+    int mJpegThumbWidth;
+    int mJpegThumbHeight;
+    int mJpegNum;
+    int mJpegInterval;  //unit:ms
+    std::string mJpegFolderPath;
+
+    int mRawWidth;
+    int mRawHeight;
+    int mRawNum;
+    std::string mRawFolderPath;
+    PIXEL_FORMAT_E mRawFormat;
+
+    int mTestDuration;  //unit:s, 0 mean infinite
+}SampleCameraTakePictureConfig;
+
+class SampleCameraTakePictureContext;
+
+class EyeseeCameraCallback
+    : public EyeseeLinux::EyeseeCamera::PictureCallback
+    , public EyeseeLinux::EyeseeCamera::InfoCallback
+{
+public:
+    bool onInfo(int chnId, CameraMsgInfoType info, int extra, EyeseeLinux::EyeseeCamera *pCamera);
+    void onPictureTaken(int chnId, const void *data, int size, EyeseeLinux::EyeseeCamera* pCamera);
+
+    EyeseeCameraCallback(SampleCameraTakePictureContext *pContext);
+    virtual ~EyeseeCameraCallback(){}
+private:
+    SampleCameraTakePictureContext *const mpContext;
+};
+
+class EyeseeCameraRawCallback
+    : public EyeseeLinux::EyeseeCamera::PictureCallback
+    , public EyeseeLinux::EyeseeCamera::InfoCallback
+{
+public:
+    bool onInfo(int chnId, CameraMsgInfoType info, int extra, EyeseeLinux::EyeseeCamera *pCamera);
+    void onPictureTaken(int chnId, const void *data, int size, EyeseeLinux::EyeseeCamera* pCamera);
+
+    EyeseeCameraRawCallback(SampleCameraTakePictureContext *pContext);
+    virtual ~EyeseeCameraRawCallback(){}
+private:
+    SampleCameraTakePictureContext *const mpContext;
+};
+
+class SampleCameraTakePictureContext
+{
+public:
+    SampleCameraTakePictureContext();
+    ~SampleCameraTakePictureContext();
+    EyeseeLinux::status_t ParseCmdLine(int argc, char *argv[]);
+    EyeseeLinux::status_t loadConfig();
+    static EyeseeLinux::status_t CreateFolder(const std::string& strFolderPath);
+    SampleCameraTakePictureCmdLineParam mCmdLinePara;
+    SampleCameraTakePictureConfig mConfigPara;
+
+    cdx_sem_t mSemExit;
+    int mUILayer;
+
+    MPP_SYS_CONF_S mSysConf;
+    VO_DEV mVoDev;
+    VO_LAYER mVoLayer;
+    VO_VIDEO_LAYER_ATTR_S mLayerAttr;
+
+    CameraInfo mCameraInfo;
+    EyeseeLinux::EyeseeCamera *mpCamera;
+    EyeseeCameraCallback mCameraCallbacks;
+	EyeseeCameraRawCallback mCameraRawCallbacks;
+    cdx_sem_t mSemRenderStart;
+    int mPicNum;
+    int mScalerOutChns[4];
+};
+
+#endif  /* _SAMPLE_CAMERA_TAKE_PICTURE_H_ */
+

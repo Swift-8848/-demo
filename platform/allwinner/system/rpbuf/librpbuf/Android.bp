@@ -1,0 +1,26 @@
+cc_library_shared {
+    name: "librpbuf",
+    vendor:true,
+
+    srcs: [
+        "librpbuf.c",
+    ],
+
+    local_include_dirs: ["include"],
+
+    shared_libs: [
+    ],
+
+    cflags: [
+        "-D_GNU_SOURCE",
+    ],
+}
+
+cc_library_headers {
+    name: "librpbuf_headers",
+    vendor: true,
+    export_include_dirs: [
+        "include",
+    ],
+}
+

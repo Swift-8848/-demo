@@ -1,0 +1,25 @@
+T_SRC_DIRS	:= $(target_dir)
+T_LIB		:=
+T_LIB_FLAGS	:=
+T_BIN		:= vdecoderdemo
+ifeq ($(CONFIG_COMPILE_STATIC_LIB), y)
+T_BIN_FLAGS	:= $(TARGET_OUT_DIR)/libcdc_base.a
+T_BIN_FLAGS	+= $(TARGET_OUT_DIR)/libVE.a
+T_BIN_FLAGS	+= $(TARGET_OUT_DIR)/libMemAdapter.a
+T_BIN_FLAGS	+= $(TARGET_OUT_DIR)/libvdecoder.a
+T_BIN_FLAGS	+= $(TARGET_OUT_DIR)/libvideoengine.a
+else
+T_BIN_FLAGS	:= $(TARGET_OUT_DIR)/libcdc_base.so
+T_BIN_FLAGS	+= $(TARGET_OUT_DIR)/libVE.so
+T_BIN_FLAGS	+= $(TARGET_OUT_DIR)/libMemAdapter.so
+T_BIN_FLAGS	+= $(TARGET_OUT_DIR)/libvdecoder.so
+T_BIN_FLAGS	+= $(TARGET_OUT_DIR)/libvideoengine.so
+endif
+T_BIN_FLAGS	+= -pthread -ldl
+
+obj-y += vdecoderDemo.o
+obj-y += rawStreamParser.o
+
+c_flags += $(CEDARC_INCLUDE)
+c_flags += -I ./base/include
+#c_flags += -Wall -Wextra -Werror -Wfatal-errors

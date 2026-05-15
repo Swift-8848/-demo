@@ -1,0 +1,1136 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<script src="https://unpkg.com/mqtt@4.1.0/dist/mqtt.min.js"></script>
+	<script src="https://kit.fontawesome.com/8c8bbe3334.js" crossorigin="anonymous"></script>
+	<title>WebRTC</title>
+	<style>
+		html {
+			font-family: "Calibri", sans-serif;
+			box-sizing: border-box;
+		}
+
+		*,
+		*:before,
+		*:after {
+			box-sizing: inherit;
+		}
+
+		.column {
+			display: flex;
+			align-items: center;
+			justify-content: center;
+			margin-bottom: 16px;
+			margin-top: 8px;
+			padding: 0 8px;
+		}
+
+		@media screen and (max-width: 650px) {
+			.column {
+				width: 100%;
+				display: block;
+			}
+		}
+
+		#videoStream {
+			width: 100%;
+			max-width: 100%;
+			height: auto;
+			display: none;
+		}
+
+		.card {
+			box-shadow: 0 4px 8px 0 rgba(0, 0, 0, 0.2);
+		}
+
+		.container {
+			position: relative;
+			text-align: center;
+			color: white;
+		}
+
+		.title {
+			color: grey;
+		}
+
+		.bottom-left {
+			position: absolute;
+			bottom: 8px;
+			left: 16px;
+		}
+
+		.top-left {
+			position: absolute;
+			top: 10px;
+			left: 10px;
+			font-size: 16px;
+			display: flex;
+			align-items: center;
+		}
+
+		.status-circle {
+			width: 12px;
+			height: 12px;
+			border-radius: 50%;
+			margin-right: 8px;
+			display: inline-block;
+		}
+
+		.top-right {
+			position: absolute;
+			top: 8px;
+			right: 16px;
+		}
+
+		.bottom-right {
+			position: absolute;
+			bottom: 8px;
+			right: 16px;
+		}
+
+		.button {
+			border: none;
+			outline: 0;
+			display: inline-block;
+			padding: 8px;
+			color: white;
+			background-color: #000;
+			text-align: center;
+			cursor: pointer;
+		}
+
+		.button:hover {
+			background-color: #555;
+		}
+
+		.btn-group button {
+			margin-top: -4px;
+			background-color: white;
+			/* Green background */
+			border: 1px solid white;
+			/* Green border */
+			color: black;
+			/* White text */
+			padding: 10px 24px;
+			/* Some padding */
+			cursor: pointer;
+			/* Pointer/hand icon */
+			float: left;
+			/* Float the buttons side by side */
+		}
+
+		/* Clear floats (clearfix hack) */
+		.btn-group:after {
+			content: "";
+			clear: both;
+			display: table;
+		}
+
+		.btn {
+			background-color: DodgerBlue;
+			border: none;
+			color: white;
+			padding: 12px 16px;
+			font-size: 16px;
+			cursor: pointer;
+		}
+
+		/* Darker background on mouse-over */
+		.btn:hover {
+			background-color: RoyalBlue;
+		}
+
+		.btn-group button:not(:last-child) {
+			border-right: none;
+			/* Prevent double borders */
+		}
+
+		/* Add a background color on hover */
+		.btn-group button:hover {
+			background-color: #f2f2f2;
+		}
+
+		.loading-circle {
+			width: 45px;
+			height: 45px;
+			border: 3px solid #666;
+			border-top-color: #007bff;
+			border-radius: 50%;
+			animation: loading-spin 1s linear infinite;
+			/* 修改动画名称为loading-spin */
+			position: absolute;
+			top: 45%;
+			left: 45%;
+			transform: translate(-50%, -50%);
+		}
+
+		/* ai_lm */
+		.container_b {
+			display: flex;
+			flex-direction: column;
+			/* 将容器内元素垂直排列 */
+			max-width: 600px;
+			/* 最大宽度，防止页面过宽 */
+			padding: 20px;
+			border: 1px solid #ccc;
+			border-radius: 8px;
+			box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+			/* 添加阴影效果 */
+			margin: 0 auto;
+			/* 水平居中 */
+		}
+
+		.checkbox-container {
+			display: flex;
+			align-items: center;
+			/* 垂直居中checkbox和label */
+			margin-bottom: 20px;
+		}
+
+		.input-box {
+			flex: 1;
+			padding: 10px;
+			border: 1px solid #ccc;
+			border-radius: 4px;
+			outline: none;
+			margin-left: 10px;
+			/* 增加input和按钮之间的间距 */
+		}
+
+		.confirm-button {
+			padding: 10px 20px;
+			margin-left: 16px;
+			border: none;
+			border-radius: 4px;
+			background-color: #007bff;
+			color: #fff;
+			cursor: pointer;
+			transition: background-color 0.3s;
+			box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+			/* 添加按钮阴影 */
+		}
+
+		.confirm-button:hover {
+			background-color: #0056b3;
+		}
+
+		.message-area-container {
+			display: flex;
+			align-items: center;
+			margin-top: 10px;
+		}
+
+		#messageArea {
+			border: 1px solid #ccc;
+			padding: 10px;
+			height: 200px;
+			overflow-y: auto;
+			background-color: #f9f9f9;
+			white-space: pre-wrap;
+			flex: 1;
+			/* 允许messageArea根据内容调整宽度 */
+			margin-left: 10px;
+			/* 增加label和messageArea之间的间距 */
+			border-radius: 4px;
+			/* 添加圆角 */
+		}
+
+		@keyframes loading-spin {
+			from {
+				transform: rotate(0deg);
+				/* 明确起始旋转角度为0度 */
+			}
+
+			to {
+				transform: rotate(360deg);
+			}
+		}
+	</style>
+</head>
+
+<body>
+	<div class="column" id="video">
+		<div class="card">
+
+			<div class="container">
+				<img id="imgStream" style="width: 100%">
+				<video id="videoStream" playsinline style="width: 100%; display: none"></video>
+				<audio id="audioStream" style="display: none"></audio>
+				<!-- 这里修改了id为device-id的元素的初始内容，后续通过JavaScript更新其显示视频分辨率和码率 -->
+				<p class="top-left" id="device-status">
+					<span id="status-circle" class="status-circle"></span>
+					<span id="status-text"></span>
+				</p>
+				<p class="top-right" id="resolution" style="display: none;">-</p>
+			</div>
+
+			<div class="btn-group" style="width: 100%">
+				<button style="width: 25%" class="btn" onclick="on_volume()"><i id="volume-icon"
+						class="fa-solid fa-volume-xmark"></i></button>
+				<button style="width: 25%" class="btn" onclick="on_muted()"><i id="mute-icon"
+						class="fa-solid fa-microphone-slash"></i></button>
+				<button style="width: 25%" class="btn" onclick="toggle_play_pause()"><i
+						id="play-pause-icon" class="fa-solid fa-pause"></i></button>
+				<button style="width: 25%" class="btn" onclick="on_rotate()"><i
+						class="fa-solid fa-arrows-rotate"></i></button>
+			</div>
+
+		</div>
+	</div>
+
+	<div class="container_b">
+		<div class="checkbox-container">
+			<input type="checkbox" id="shootCheckbox">
+			<label for="shootCheckbox">拍摄</label>
+			<input type="text" class="input-box" id="inputBox" placeholder="请在视频可见后，输入问题...">
+			<button class="confirm-button" onclick="handleConfirmClick()">确认</button>
+		</div>
+
+		<div class="message-area-container">
+			<label>回答：</label>
+			<div id="messageArea"></div>
+		</div>
+	</div>
+
+	<div style="display: block;" id="getting-started">
+
+		<script>
+			let pendingMessage = null;    // 待发送的消息
+			let hasPendingMessage = false;// 是否有待发送消息
+
+			//const queryString = window.location.search;
+			//const urlParams = new URLSearchParams(queryString);
+			//const deviceId = urlParams.get('deviceId');
+			var device_id;
+			var conneted_status;
+			var is_playing = false;
+			var has_volume = false;
+			var is_muted = false;
+			var offer_id = Math.floor((Math.random() * 1000) + 1);
+			var answer_id = Math.floor((Math.random() * 1000) + 1);
+			var close_id = Math.floor((Math.random() * 1000) + 1);
+			var play_id = Math.floor((Math.random() * 1000) + 1);
+			var pause_id = Math.floor((Math.random() * 1000) + 1);
+			var reload_id = Math.floor((Math.random() * 1000) + 1);
+			var rotate = 0;
+
+			let last_byte_received = 0;
+			let last_time_stamp = 0;
+
+			let reconnectCount = 0; // 用于记录重连次数，初始化为0
+			let device_change_offline = 0;
+
+			const VIDEO_STATE = {
+				NOT_STARTED: 0,
+				LOADING: 1,
+				READY: 2,
+				PLAYING: 3,
+				FAILED: 4,
+				PAUSED: 5
+			};
+			let video_state = VIDEO_STATE.NOT_STARTED;
+
+			const PLAYER_STATE = {
+				PAUSE: 0,
+				PLAY: 1,
+			};
+			let player_state = PLAYER_STATE.PAUSE;
+
+			console.log(device_id);
+
+			let event_handled = false;
+
+			const status_update_event = new Event('statusUpdated');
+
+			var pc = new RTCPeerConnection({
+				iceServers: [
+					{
+						urls: "turn:rtpeer.allwinnertech.com:3478",
+						username: "pctest",
+						credential: "Aa123456",
+					},
+				],
+			});
+
+			var options = {
+				keepalive: 600,
+				username: 'AW_TEST',
+				password: 'Aa123456',
+			}
+
+			const client = mqtt.connect('wss://rtpeer.allwinnertech.com:8084/mqtt', options)
+
+			const log = msg => {
+				console.log(msg)
+			}
+
+			window.onload = function () {
+				device_id = localStorage.getItem('device_id');
+
+				if (!device_id) {
+					device_id = prompt('请输入device_id');
+
+					if (device_id) {
+						mqtt_init();
+						rtc_peer_init();
+
+						// Create canvas element (this will always be displayed)
+						create_canvas();
+
+						// Start checking device connection status
+						check_device_connection(device_id);
+						//conneted_status = true;
+						//trig_status_update_event();
+						//update_device_status();
+					} else {
+						alert('请输入有效的device_id');
+					}
+				}
+			};
+
+			function trig_status_update_event() {
+				if (event_handled) {
+					//console.log('Event is already handled, skipping dispatch.');
+					return;
+				}
+				document.dispatchEvent(status_update_event);
+			}
+
+			function mqtt_init() {
+
+				client.on('connect', function () {
+					console.log("connected")
+					client.subscribe('webrtc/' + device_id + '/jsonrpc-reply', function (err) {
+						if (!err) {
+						}
+					})
+				})
+
+				client.on('message', function (topic, message) {
+					let msg = JSON.parse(message.toString())
+					if (msg.id == offer_id) {
+						let sdp = msg.result;
+						let offer = { type: 'offer', sdp: sdp };
+
+						log(offer)
+						pc.setRemoteDescription(offer);
+						pc.createAnswer().then(d => pc.setLocalDescription(d)).catch(log)
+
+					} else if (msg.id == answer_id) {
+						log('receive answer ok')
+					}
+				})
+			}
+
+			// 用于跟踪是否已经获得在线状态
+			let hasReceivedOnlineStatus = false;
+
+			// 修改后的handle_response，处理多个请求的响应
+			function handle_response(data) {
+				if (data) {
+					// 如果已经收到过在线状态，不再处理后续响应
+					if (hasReceivedOnlineStatus) {
+						return;
+					}
+
+					// 如果设备在线，更新状态并标记已收到在线状态
+					if (data.connected === true) {
+						conneted_status = true;
+						hasReceivedOnlineStatus = true;
+						trig_status_update_event();
+					}
+					// 如果是第一个响应且设备不在线，暂时设置为离线
+					else if (data.connected === false) {
+						// 只有当没有收到过在线状态时才设置为离线
+						if (!hasReceivedOnlineStatus) {
+							conneted_status = false;
+						}
+					}
+				} else {
+					console.error("Error: No data received.");
+					// 只有当没有收到过在线状态时才显示错误
+					if (!hasReceivedOnlineStatus) {
+						alert("设备不存在或数据不可用");
+					}
+				}
+				update_device_status();
+				console.log('Device Conneted Status:', conneted_status);
+			}
+
+			// make_jsonp_request，顺序请求不带alive_前缀和带alive_前缀的设备ID
+			function make_jsonp_request(devid) {
+				// 重置在线状态标志
+				hasReceivedOnlineStatus = false;
+
+				// 首先请求不带alive_前缀的设备ID
+				var script1 = document.createElement('script');
+				script1.src = `https://rtpeer.allwinnertech.com:3000/api/jsonp-clients?callback=handle_first_response&deviceid=${devid}`;
+				script1.onerror = function () {
+					console.error('Error: JSONP request failed for deviceid: ' + devid);
+					// 如果第一个请求失败，尝试请求带alive_前缀的设备ID
+					request_with_alive_prefix(devid);
+				};
+				document.body.appendChild(script1);
+			}
+
+			// 处理第一个请求的响应
+			function handle_first_response(data) {
+				if (data) {
+					// 如果设备在线，更新状态并标记已收到在线状态
+					if (data.connected === true) {
+						conneted_status = true;
+						hasReceivedOnlineStatus = true;
+						trig_status_update_event();
+						update_device_status();
+						console.log('Device Conneted Status:', conneted_status);
+					}
+					// 如果设备不在线，尝试请求带alive_前缀的设备ID
+					else if (data.connected === false) {
+						console.log('Device not online without alive_ prefix, trying with alive_ prefix...');
+						request_with_alive_prefix(data.deviceid || device_id);
+					}
+				} else {
+					console.error("Error: No data received.");
+					// 如果没有收到数据，尝试请求带alive_前缀的设备ID
+					request_with_alive_prefix(device_id);
+				}
+			}
+
+			// 请求带alive_前缀的设备ID
+			function request_with_alive_prefix(devid) {
+				var script2 = document.createElement('script');
+				script2.src = `https://rtpeer.allwinnertech.com:3000/api/jsonp-clients?callback=handle_response&deviceid=alive_${devid}`;
+				script2.onerror = function () {
+					console.error('Error: JSONP request failed for deviceid: alive_' + devid);
+					// 如果两个请求都失败，设置设备为离线
+					if (!hasReceivedOnlineStatus) {
+						conneted_status = false;
+						update_device_status();
+					}
+				};
+				document.body.appendChild(script2);
+			}
+
+			function create_canvas() {
+				// Create canvas and display it immediately
+				const canvas = document.createElement('canvas');
+				canvas.width = 640;
+				canvas.height = 480;
+				//document.body.appendChild(canvas); // Or append it to a specific container
+
+				const ctx = canvas.getContext('2d');
+				ctx.fillStyle = 'rgba(173, 216, 230, 1)';
+				ctx.fillRect(0, 0, 640, 480);
+
+				const img = new Image(640, 480);
+				img.src = canvas.toDataURL();
+
+				// Display the canvas content in imgStream or any other appropriate place
+				document.getElementById('imgStream').src = img.src;
+				document.getElementById('device-status').style.display = 'block';
+
+				var loadingCircle = document.createElement('div');
+				loadingCircle.className = 'loading-circle';
+				loadingCircle.id = 'loading-circle';
+				loadingCircle.style.display = 'none';
+
+				// 将加载动画元素添加到图片所在的容器元素中（假设图片和按钮都在同一个父容器下，可根据实际HTML结构调整）
+				var imgContainer = document.getElementById('imgStream').parentNode;
+				imgContainer.appendChild(loadingCircle);
+			}
+
+			function check_device_connection(devid) {
+				make_jsonp_request(devid);
+				var intervalId = setInterval(function () {
+					//console.log('query device information...:', conneted_status);
+					make_jsonp_request(devid);
+					if (conneted_status === true && device_change_offline === true) {
+						console.log('device from offline to online, reconnect device');
+						device_change_offline = false;
+						window.location.reload();
+					}
+				}, 5000);  // Check every second
+			}
+
+			function video_state_handle() {
+				switch (video_state) {
+					case VIDEO_STATE.NOT_STARTED:
+					case VIDEO_STATE.LOADING:
+						console.log('still loading, waiting for video to come...');
+						var loadingCircle = document.getElementById('loading-circle');
+						if (loadingCircle) {
+							loadingCircle.style.display = 'block';
+						}
+						break;
+					case VIDEO_STATE.READY:
+						if (player_state === PLAYER_STATE.PLAY) {
+							console.log('will play video...');
+							var videoStream = document.getElementById('videoStream');
+							if (videoStream.paused) {
+								videoStream.play();
+							}
+							document.getElementById('videoStream').style.display = 'block';
+							document.getElementById('imgStream').style.display = 'none';
+							video_state = VIDEO_STATE.PLAYING;
+							video_state_handle();
+						}
+						break;
+					case VIDEO_STATE.PLAYING:
+						var loadingCircle = document.getElementById('loading-circle');
+						if (loadingCircle) {
+							loadingCircle.style.display = 'none';
+						}
+						break;
+					case VIDEO_STATE.FAILED:
+						var loadingCircle = document.getElementById('loading-circle');
+						if (loadingCircle) {
+							loadingCircle.style.display = 'none';
+						}
+						var failureMsg = document.createElement('div');
+						failureMsg.textContent = '连接失败，请检查网络或稍后重试';
+						failureMsg.style.color = 'red';
+						document.body.appendChild(failureMsg);
+						break;
+					case VIDEO_STATE.PAUSED:
+						console.log('resuming video...');
+						break;
+				}
+			}
+
+			document.addEventListener('statusUpdated', status_update_handler);
+
+			function status_update_handler() {
+
+				console.log('Listener connect event:', conneted_status);
+
+				event_handled = true;
+				document.removeEventListener('statusUpdated', status_update_handler);
+
+				if (document.getElementById('video-play-button')) {
+					console.log('Play button already created, skipping creation.');
+					return; // 如果按钮已经存在，直接返回，不再创建新的按钮
+				}
+				console.log('create playpause button.........');
+				// 原来创建播放按钮及相关逻辑的代码放到这里
+				var playPauseIcon = document.createElement('i');
+				playPauseIcon.className = 'fa-solid fa-play';
+				playPauseIcon.id = 'video-play-button';
+				playPauseIcon.style.position = 'absolute';
+				playPauseIcon.style.top = '50%';
+				playPauseIcon.style.left = '50%';
+				playPauseIcon.style.transform = 'translate(-50%, -50%)';
+				playPauseIcon.style.display = 'block';
+				playPauseIcon.style.cursor = 'pointer';
+				playPauseIcon.style.zIndex = 1;
+
+				console.log('create playpause button ok');
+				var imgContainer = document.getElementById('imgStream').parentNode;
+				imgContainer.appendChild(playPauseIcon);
+
+				var playButton = document.getElementById('video-play-button');
+				playButton.addEventListener('click', function () {
+					if (conneted_status !== true) {
+						var offlineMessage = document.createElement('div');
+						offlineMessage.innerText = '设备已离线，请检查连接。';
+						offlineMessage.style.position = 'absolute';
+						offlineMessage.style.top = '50%';
+						offlineMessage.style.left = '50%';
+						offlineMessage.style.transform = 'translate(-50%, -50%)';
+						offlineMessage.style.backgroundColor = 'rgba(0, 0, 0, 0.7)';
+						offlineMessage.style.color = 'white';
+						offlineMessage.style.padding = '10px';
+						offlineMessage.style.borderRadius = '5px';
+						offlineMessage.style.zIndex = '2';
+						imgContainer.appendChild(offlineMessage);
+						setTimeout(function () {
+							offlineMessage.remove();
+						}, 2000);
+						return;
+					}
+					connect_device();
+					player_state = PLAYER_STATE.PLAY;
+					console.log('##################Play button clicked');
+					playButton.style.display = 'none';
+					video_state_handle();
+					setTimeout(() => {
+						if (playButton) {
+							console.log('##################Play button remove');
+							playButton.parentNode.removeChild(playButton);
+						}
+					}, 0);
+				});
+			}
+
+			function rtc_peer_init() {
+				const datachannel = pc.createDataChannel('pear')
+				pc.ontrack = function (event) {
+					var playButton = document.getElementById('video-play-button');
+					if (event.track.kind == 'video') {
+						console.log('video is coming ................');
+						var el = document.getElementById('videoStream');
+						var newStream = new MediaStream();
+						newStream.addTrack(event.track);
+						el.srcObject = newStream;
+						el.autoplay = true;
+						el.controls = false;
+						el.muted = true;
+
+						if (playButton) {
+							el.pause();
+						} else {
+							document.getElementById('imgStream').style.display = 'none';
+							document.getElementById('videoStream').style.display = 'block';
+							video_state = VIDEO_STATE.PLAYING;
+						}
+
+						// 当视频流添加成功后，获取视频分辨率和码率信息并更新显示
+						el.addEventListener('loadedmetadata', function () {
+							update_video_info(event.track);
+
+							// 获取视频分辨率
+							var videoWidth = el.videoWidth;
+							var videoHeight = el.videoHeight;
+
+							// 判断设备类型（手机或电脑）
+							var isMobile = window.innerWidth <= 650;
+
+							if (!isMobile) {
+								// 电脑端：如果视频分辨率大于640x320，进行等比例缩放
+								if (videoWidth > 640 && videoHeight > 320) {
+									// 计算等比例缩放的宽高
+									var maxWidth = 640;
+									var maxHeight = 320;
+									var aspectRatio = videoWidth / videoHeight;
+
+									// 根据宽高比例调整视频尺寸
+									if (videoWidth / maxWidth > videoHeight / maxHeight) {
+										// 宽度受限
+										el.style.width = maxWidth + 'px';
+										el.style.height = maxWidth / aspectRatio + 'px';
+									} else {
+										// 高度受限
+										el.style.height = maxHeight + 'px';
+										el.style.width = maxHeight * aspectRatio + 'px';
+									}
+								} else {
+									// 保持原始大小
+									el.style.width = '100%';
+									el.style.height = 'auto';
+								}
+							} else {
+								// 手机端：保持原有逻辑，直接显示视频，不进行缩放
+								el.style.width = '100%';
+								el.style.height = 'auto';
+							}
+
+							setInterval(() => {
+								print_video_bitrate();
+							}, 2000); // 每秒打印一次码率
+						});
+					} else if (event.track.kind == 'audio') {
+						var el = document.getElementById('audioStream');
+						var newStream = new MediaStream();
+						newStream.addTrack(event.track);
+						el.srcObject = newStream;
+						el.controls = false;
+						el.muted = false;
+
+						if (playButton) {
+							el.pause();
+						}
+					}
+				};
+
+				pc.onconnectionstatechange = function () {
+					console.log('Peer connection state changed:', pc.connectionState);
+
+					switch (pc.connectionState) {
+						case 'new':
+							console.log('Creating connection...');
+							break;
+						case 'connecting':
+							console.log('Connection is being established...');
+							break;
+						case 'connected':
+							video_state = VIDEO_STATE.READY;
+							video_state_handle();
+							console.log('Connection is established and active');
+							break;
+						case 'disconnected':
+							console.log('Connection has been disconnected');
+							break;
+						case 'failed':
+							if (reconnectCount < 5) {
+								console.log("reconnect....%d....", reconnectCount);
+								// 重连次数小于3次时，进行重连操作
+								connect_device();
+								reconnectCount++;
+							} else {
+								// 重连3次后仍失败，调用video_state_handle函数进行失败提示相关处理
+								video_state = VIDEO_STATE.FAILED;
+								video_state_handle();
+							}
+							console.log('Connection failed and cannot be restored');
+							break;
+						case 'closed':
+							console.log('Connection closed###############################');
+							break;
+					}
+				};
+
+				pc.oniceconnectionstatechange = e => {
+					console.log('ICE Connection State: ', pc.iceConnectionState);
+					if (pc.iceConnectionState == 'connected') {
+						// default to muted
+						if (!is_muted)
+							on_muted();
+					}
+
+					if (pc.iceConnectionState == 'disconnected') {
+						console.log('ICE Connection State is disconnected. Reloading the page...');
+						// 重新加载页面
+						//window.location.reload();
+					}
+				}
+
+				pc.ondatachannel = () => {
+					console.log('ondatachannel');
+				}
+				let pingInterval;
+				datachannel.onclose = () => {
+					console.log('datachannel has closed###################');
+					if (pingInterval) {
+						clearInterval(pingInterval);
+						console.log('Stopped sending ping');
+					}
+					if (pc) {
+						console.log('Closing old PeerConnection');
+						pc.close();
+						device_change_offline = true;
+					}
+				}
+
+				datachannel.onopen = () => {
+					console.log('datachannel has opened');
+					console.log('sending ping');
+					pingInterval = setInterval(() => {
+						//console.log('sending ping');
+						datachannel.send('ping');
+						// 检查并发送用户消息
+						if (hasPendingMessage && pendingMessage) {
+							try {
+								// 发送结构化数据（JSON格式）
+								//datachannel.send(JSON.stringify({
+								//pendingMessage
+								//}));
+								datachannel.send(JSON.stringify(pendingMessage));
+
+								// 重置状态
+								hasPendingMessage = false;
+								pendingMessage = null;
+							} catch (error) {
+								console.error('发送失败:', error);
+							}
+						}
+					}, 3000);
+				}
+
+				datachannel.onmessage = e => {
+					if (e.data.byteLength === undefined) {
+						console.log(e.data);
+						displayMessage(e.data);
+					} else {
+						// is binary data. mjpeg stream
+						// console.log(e.data.byteLength);
+						var arrayBufferView = new Uint8Array(e.data);
+						var blob = new Blob([arrayBufferView], { type: "image/jpeg" });
+						var urlCreator = window.URL || window.webkitURL;
+						var imageUrl = urlCreator.createObjectURL(blob);
+
+						var imageElement = document.getElementById('imgStream');
+						imageElement.src = imageUrl;
+					}
+				}
+				// log(e.data);
+				pc.onicecandidate = event => {
+					if (event.candidate === null) {
+						console.log(pc.localDescription.sdp)
+						let json = {
+							jsonrpc: '2.0',
+							method: 'answer',
+							params: pc.localDescription.sdp,
+							id: answer_id,
+						}
+						console.log(json)
+						client.publish('webrtc/' + device_id + '/jsonrpc', JSON.stringify(json))
+						/*
+						setInterval(() => {
+						  pc.getStats(null).then((stats) => {
+						    let statsOutput = "";
+
+						    stats.forEach((report) => {
+						      statsOutput +=
+							`<h2>Report: ${report.type}</h2>\n<strong>ID:</strong> ${report.id}<br>\n` +
+							`<strong>Timestamp:</strong> ${report.timestamp}<br>\n`;
+						      // Now the statistics for this report; we intentionally drop the ones we
+						      // sorted to the top above
+
+						      Object.keys(report).forEach((statName) => {
+							if (
+							  statName !== "id" &&
+							  statName !== "timestamp" &&
+							  statName !== "type"
+							) {
+							  statsOutput += `<strong>${statName}:</strong> ${report[statName]}<br>\n`;
+							}
+						      });
+						    });
+
+						    document.getElementById("stats-box").innerHTML = statsOutput;
+						  });
+						}, 1000);
+					       */
+					}
+				}
+
+			}
+
+
+			// Request mic access
+			navigator.mediaDevices.getUserMedia({ video: false, audio: true })
+				.then(stream => {
+					stream.getTracks().forEach(track => pc.addTrack(track, stream));
+				}).catch(log);
+
+			function on_volume() {
+				var audioStream = document.getElementById('audioStream');
+				has_volume = !has_volume;
+
+				if (has_volume) {
+					audioStream.play();
+					document.getElementById('volume-icon').className = 'fa-solid fa-volume-high';
+				} else {
+					audioStream.pause();
+					document.getElementById('volume-icon').className = 'fa-solid fa-volume-xmark';
+				}
+			}
+
+			function toggle_play_pause() {
+				var videoStream = document.getElementById('videoStream');
+				var audioStream = document.getElementById('audioStream');
+				if (is_playing) {
+					console.log('pause');
+					//videoStream.pause();
+					//audioStream.pause();
+					client.publish('webrtc/' + device_id + '/jsonrpc', JSON.stringify({
+						jsonrpc: '2.0',
+						method: 'pause',
+						id: play_id,
+					}))
+					document.getElementById('play-pause-icon').className = 'fa-solid fa-play';
+					is_playing = false;
+				} else {
+					//videoStream.play();
+					//audioStream.play();
+					console.log('playing');
+					client.publish('webrtc/' + device_id + '/jsonrpc', JSON.stringify({
+						jsonrpc: '2.0',
+						method: 'play',
+						id: pause_id,
+					}))
+					document.getElementById('play-pause-icon').className = 'fa-solid fa-pause';
+					is_playing = true;
+				}
+			}
+
+			function on_rotate() {
+				rotate = rotate + 180;
+
+				if (rotate == 360) {
+					rotate = 0;
+				}
+
+				document.getElementById('imgStream').style.transform = 'rotate(' + rotate + 'deg)';
+				document.getElementById('videoStream').style.transform = 'rotate(' + rotate + 'deg)';
+			}
+
+			function on_muted() {
+				is_muted = !is_muted;
+
+				if (is_muted) {
+					document.getElementById('mute-icon').className = 'fa-solid fa-microphone-slash';
+
+					pc.getSenders().forEach(function (sender) {
+						// stop audio track
+						if (sender.track != null && sender.track.kind == 'audio') {
+							sender.track.stop();
+						}
+					})
+
+				} else {
+					document.getElementById('mute-icon').className = 'fa-solid fa-microphone';
+
+					// access mic again
+					navigator.mediaDevices.getUserMedia({ video: false, audio: true })
+						.then(stream => {
+							stream.getTracks().forEach(track => {
+								pc.getSenders().forEach(function (sender) {
+									if (sender.track != null && sender.track.kind == 'audio') {
+										sender.replaceTrack(track);
+									}
+								})
+							});
+						}).catch(log);
+				}
+			}
+
+			const videoElement = document.getElementById('videoStream');
+			videoElement.addEventListener('loadedmetadata', function () {
+				const videoDuration = videoElement.duration;
+				let totalBytesBuffered = 0;
+				let frameCount = 0;
+				const updateBitrate = () => {
+					const bufferedRanges = videoElement.buffered;
+					for (let i = 0; i < bufferedRanges.length; i++) {
+						totalBytesBuffered += bufferedRanges.end(i) - bufferedRanges.start(i);
+					}
+					const bitrate = (totalBytesBuffered * 8 / videoDuration) / 1000;
+					console.log(`Estimated video bitrate: ${bitrate} kbps`);
+					frameCount++;
+					if (frameCount < 10) {
+						requestAnimationFrame(updateBitrate);
+					}
+				};
+				requestAnimationFrame(updateBitrate);
+			});
+
+			function print_video_bitrate() {
+				pc.getStats().then(function (stats) {
+					stats.forEach(function (report) {
+						if (report.type === 'inbound-rtp' && report.kind === 'video') {
+							const bytesReceived = report.bytesReceived;
+							const timestamp = report.timestamp;
+
+							if (last_byte_received > 0 && last_time_stamp > 0) {
+								// 计算字节差异
+								const byteDifference = bytesReceived - last_byte_received;
+								const timeDifference = (timestamp - last_time_stamp) / 1000;  // 时间差（秒）
+
+								if (byteDifference > 0 && timeDifference > 0) {
+									const bitrate = (byteDifference * 8) / timeDifference;  // 转换为比特率（单位：bps）
+									const kbpsBitrate = (bitrate / 1000).toFixed(2);
+									//console.log('Video Bitrate: ', kbpsBitrate + ' kbps'); // 转换为 kbps
+									var resolutionElement = document.getElementById('resolution');
+									// 先清空原来显示的码率内容（只保留分辨率信息部分）
+									resolutionElement.textContent = resolutionElement.textContent.split('@')[0].trim();
+									// 将更新后的码率信息拼接在分辨率信息后面显示
+									resolutionElement.textContent += '@' + kbpsBitrate + 'kbps';
+									resolutionElement.style.display = 'block';
+								}
+							}
+
+							// 更新上次的字节和时间戳
+							last_byte_received = bytesReceived;
+							last_time_stamp = timestamp;
+						}
+					});
+				}).catch(function (error) {
+					console.error('Error getting stats: ', error);
+				});
+			}
+
+			function tcp_wakeup_request(devid) {
+				var script = document.createElement('script');
+				script.src = `https://rtpeer.allwinnertech.com:3000/api/jsonp-clients/tcp/?callback=tcp_wakeup_handle_response&deviceid=${devid}`;
+				script.onerror = function () {
+					console.error('Error: JSONP request failed.');
+					alert('请求失败，请检查网络或设备 ID。');
+				};
+				document.body.appendChild(script);
+			}
+
+			function tcp_wakeup_handle_response(data) {
+				console.log('receive JSONP:', data);
+			}
+
+			function connect_device() {
+				tcp_wakeup_request(device_id);
+
+				client.publish('webrtc/alive_' + device_id + '/jsonrpc', 'wakeup', { qos: 2 });
+				client.publish('webrtc/' + device_id + '/jsonrpc', JSON.stringify({
+					jsonrpc: '2.0',
+					method: 'reload',
+					id: reload_id,
+				}), { qos: 2 })
+
+				console.log('publish to webrtc/' + device_id + '/jsonrpc')
+				client.publish('webrtc/' + device_id + '/jsonrpc', JSON.stringify({
+					jsonrpc: '2.0',
+					method: 'offer',
+					id: offer_id,
+				}), { qos: 2, retain: true })
+			}
+
+
+			// 新增函数用于获取视频分辨率和码率并更新页面显示
+			function update_video_info(videoTrack) {
+				var width = videoTrack.getSettings().width;
+				var height = videoTrack.getSettings().height;
+				document.getElementById('resolution').innerHTML = `${width}x${height}`;
+				document.getElementById('resolution').style.display = 'block';
+			}
+
+			function update_device_status() {
+				const statusElement = document.getElementById('device-status');
+				const statusCircle = document.getElementById('status-circle');
+				const statusText = document.getElementById('status-text');
+				if (conneted_status === true) {
+					statusCircle.style.backgroundColor = 'blue';
+					statusText.innerHTML = `在线`;
+				} else if (conneted_status === false) {
+					statusCircle.style.backgroundColor = 'gray';
+					statusText.innerHTML = `离线`;
+				} else {
+					statusCircle.style.backgroundColor = 'gray';
+					statusText.innerHTML = `设备_${device_id}：不存在`;
+				}
+			}
+
+			function handleConfirmClick() {
+				const inputText = document.getElementById('inputBox').value;
+				const isChecked = document.getElementById('shootCheckbox').checked;
+				// 存储要发送的数据（建议用对象格式）
+				pendingMessage = {
+					type: 'ai_message',
+					photo: isChecked,
+					text: inputText,
+					//	timestamp: Date.now()
+				};
+				hasPendingMessage = true;
+
+				cleanMessage(); //清楚文本区域
+
+				console.log('Message queued:', pendingMessage);
+			}
+
+			function displayMessage(message) { //文本区域显示函数
+				if (message === "pong") return;
+				const messageArea = document.getElementById('messageArea');
+				//        messageArea.innerHTML += message.replace(/\n/g, '\n');
+				messageArea.textContent += message;
+				messageArea.scrollTop = messageArea.scrollHeight; // 滚动到最新消息
+			}
+
+			function cleanMessage() { //文本区域清除函数
+				const messageArea = document.getElementById('messageArea');
+				//messageArea.innerHTML = '';
+				messageArea.textContent = '';
+				messageArea.scrollTop = 0;
+			}
+		</script>
+</body>
+
+</html>

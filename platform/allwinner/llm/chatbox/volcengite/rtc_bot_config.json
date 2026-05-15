@@ -1,0 +1,59 @@
+{
+    "ApiConfig": {
+      "Access Key ID": "AKLTNDg1OWQwMDQ0Mzg4NDQ5YTkxNjcyNTU5ODczxxxxxxx",
+      "Secret Access Key": "WmpWaU1ETTVaRFpsWkRFME5EYzNNbUZtTm1FMVpXUTJPRFU1Wmxxxxxxxxxx",
+      "Region": "cn-beijing",
+      "Host": "rtc.volcengineapi.com",
+      "AppId": "67b7e3e95ea9e0019xxxxxxx",
+      "AppKey": "6ccfe8eb51f74a349f3ccea03xxxxxxx",
+      "RoomId": "ChatRoom001",
+      "UserId": "user1"
+    },
+    "StartVoiceChat": {
+      "AppId": "67b7e3e95ea9e0019xxxxxxx",
+      "RoomId": "ChatRoom001",
+      "TaskId": "ChatBot01",
+      "Config": {
+        "ASRConfig": {
+          "Provider": "volcano",
+          "ProviderParams": {
+            "Mode": "smallmodel",
+            "AppId": "67948xxxxx",
+            "AccessToken": "72fLlM5Cz6_1kKf2eQov_hXjuxxxxxxx",
+            "Cluster": "volcengine_streaming_common"
+          },
+          "VolumeGain": 1
+        },
+        "TTSConfig": {
+          "Provider": "volcano",
+          "ProviderParams": {
+            "app": {
+              "appid": "67948xxxxx",
+              "cluster": "volcano_tts",
+              "token": "72fLlM5Cz6_1kKf2eQov_hXjuxxxxxxx"
+            }
+          }
+        },
+        "LLMConfig": {
+          "Mode": "ArkV3",
+          "EndPointId": "ep-2025022109xxxxxxxxxx",
+          "BotId": "ChatBot01",
+          "VisionConfig": {
+            "Enable": true
+          }
+        }
+      },
+      "AgentConfig": {
+        "TargetUserId": [
+          "user1"
+        ],
+        "WelcomeMessage": "你好，请问有什么可以帮助你吗？",
+        "UserId": "ChatBot01"
+      }
+    },
+    "StopVoiceChat": {
+      "AppId": "67b7e3e95ea9e0019xxxxxxx",
+      "RoomId": "ChatRoom001",
+      "TaskId": "ChatBot01"
+    }
+}

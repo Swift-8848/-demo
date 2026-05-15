@@ -1,0 +1,11 @@
+.*
+!.gitignore
+toolchain/gcc-linaro-7.2.1-2017.11-x86_64_arm-linux-gnueabi/*
+toolchain/riscv64-linux-x86_64-20200528/*
+toolchain/riscv64-glibc-gcc-thead_20200702/*
+toolchain/gcc-arm-none-eabi-8-2019-q3-update/*
+toolchain/gcc-arm-10.3-2021.07-x86_64-aarch64-none-linux-gnu/
+toolchain/Xuantie-900-gcc-linux-5.10.4-glibc-x86_64-V2.8.1/
+toolchain/Xuantie-900-gcc-linux-6.6.0-glibc-x86_64-V2.10.0-rc5-20240319/
+toolchain/Xuantie-900-gcc-linux-6.6.0-glibc-x86_64-V3.0.2-20250410/
+toolchain/nds32le-linux-glibc-v5d/
